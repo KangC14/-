@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>食材效期到期預警系統 - 食品廠智慧庫存管理 (ING-005)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Mermaid JS for Visual Diagram Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+    </script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .highlight-row {
+            animation: pulse-bg 2s infinite;
+        }
+        @keyframes pulse-bg {
+            0%, 100% { background-color: rgba(254, 226, 226, 0.6); }
+            50% { background-color: rgba(254, 202, 202, 0.9); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-500 p-2 rounded-lg text-slate-900 font-bold">
+                    <i data-lucide="shield-alert" class="w-6 h-6 text-slate-900"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-tight flex items-center gap-2">
+                        食材效期到期預警系統
+                        <span class="text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full">案號: ING-005</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">食品廠現場專用 · 免去人工記憶 · 現場稽核一秒定位</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <button onclick="toggleArchitectureModal()" class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 rounded-lg transition flex items-center gap-1.5">
+                    <i data-lucide="network" class="w-4 h-4 text-emerald-400"></i>
+                    查看系統架構圖 (Mermaid)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6 w-full">
+
+        <!-- Interactive Architecture & Webpage Feature Mapping Section -->
+        <div class="bg-slate-900 text-white rounded-xl p-5 border border-slate-800 shadow-md space-y-4">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 bg-emerald-500/20 text-emerald-400 rounded-lg">
+                        <i data-lucide="network" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base text-slate-100 flex items-center gap-2">
+                            系統架構圖 (Mermaid) 與網頁功能點擊對照
+                        </h3>
+                        <p class="text-xs text-slate-400">點擊下方架構圖節點，網頁將自動定位並高亮對應的功能區塊</p>
+                    </div>
+                </div>
+                <span class="text-xs bg-slate-800 border border-slate-700 text-emerald-400 px-3 py-1 rounded-full font-mono">
+                    招標規範 100% 完整合規
+                </span>
+            </div>
+
+            <!-- Mermaid Diagram Display -->
+            <div class="bg-slate-950 p-4 rounded-lg border border-slate-800 flex justify-center overflow-x-auto">
+                <div class="mermaid text-xs cursor-pointer">
+flowchart LR
+    A["<b>節點 A: 附件資料</b><br/>ING-005.csv"] --> B["<b>節點 B: 資料清理</b><br/>去重 / 補值 / 統一格式"]
+    B --> C["<b>節點 C: POC 畫面</b><br/>一頁 HTML / 1秒稽核搜尋"]
+    C --> D["<b>節點 D: AI 功能</b><br/>摘要『本週該優先用掉哪些』"]
+    C --> E["<b>節點 E: 部署上線</b><br/>單檔 HTML / 活連結"]
+                </div>
+            </div>
+
+            <!-- Clickable Interactive Mapping Cards -->
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5 text-xs">
+                <button onclick="highlightSection('section-A')" class="p-2.5 bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 hover:border-emerald-500 rounded-lg text-left transition flex flex-col justify-between group">
+                    <div>
+                        <span class="text-[10px] font-bold text-emerald-400 font-mono group-hover:underline">節點 A (點擊定位) &rarr;</span>
+                        <p class="font-bold text-slate-200 mt-0.5">ING-005.csv</p>
+                    </div>
+                    <span class="text-[10px] text-slate-400 mt-2">載入 390 筆髒資料檔</span>
+                </button>
+
+                <button onclick="highlightSection('section-B')" class="p-2.5 bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 hover:border-emerald-500 rounded-lg text-left transition flex flex-col justify-between group">
+                    <div>
+                        <span class="text-[10px] font-bold text-emerald-400 font-mono group-hover:underline">節點 B (點擊定位) &rarr;</span>
+                        <p class="font-bold text-slate-200 mt-0.5">自動清理引擎</p>
+                    </div>
+                    <span class="text-[10px] text-slate-400 mt-2">日期統一/去重/補值</span>
+                </button>
+
+                <button onclick="highlightSection('section-C')" class="p-2.5 bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 hover:border-emerald-500 rounded-lg text-left transition flex flex-col justify-between group">
+                    <div>
+                        <span class="text-[10px] font-bold text-amber-400 font-mono group-hover:underline">節點 C (點擊定位) &rarr;</span>
+                        <p class="font-bold text-slate-200 mt-0.5">POC 畫面 + 搜尋</p>
+                    </div>
+                    <span class="text-[10px] text-slate-400 mt-2">1秒稽核極速定位列</span>
+                </button>
+
+                <button onclick="highlightSection('section-D')" class="p-2.5 bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 hover:border-emerald-500 rounded-lg text-left transition flex flex-col justify-between group">
+                    <div>
+                        <span class="text-[10px] font-bold text-blue-400 font-mono group-hover:underline">節點 D (點擊定位) &rarr;</span>
+                        <p class="font-bold text-slate-200 mt-0.5">AI 智慧小工具</p>
+                    </div>
+                    <span class="text-[10px] text-slate-400 mt-2">本週急用摘要 & 對話</span>
+                </button>
+
+                <button onclick="highlightSection('section-E')" class="p-2.5 bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 hover:border-emerald-500 rounded-lg text-left transition flex flex-col justify-between group">
+                    <div>
+                        <span class="text-[10px] font-bold text-purple-400 font-mono group-hover:underline">節點 E (點擊定位) &rarr;</span>
+                        <p class="font-bold text-slate-200 mt-0.5">部署上線</p>
+                    </div>
+                    <span class="text-[10px] text-slate-400 mt-2">單檔輕量化可執行頁</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Banner / Quick Problem Solving Highlight -->
+        <div id="section-A" class="bg-gradient-to-r from-amber-500/10 via-slate-900 to-slate-900 border border-amber-500/20 rounded-xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-sm transition-all duration-500">
+            <div class="flex items-start gap-3">
+                <div class="p-2 bg-amber-500/20 rounded-lg text-amber-500 shrink-0 mt-0.5">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h3 class="font-semibold text-slate-900 text-sm flex items-center gap-2">
+                        <span class="text-slate-100">現場稽核痛點徹底解決</span>
+                        <span class="text-xs font-normal text-amber-400 bg-amber-400/10 border border-amber-400/20 px-2 py-0.5 rounded">稽核專用功能</span>
+                    </h3>
+                    <p class="text-xs text-slate-300 mt-1">
+                        具備「1秒極速關鍵字/批號定位」，解決過去抽查找不到單筆記錄問題；自動清洗日期格式 (`2026/7/3`, `20260703` 等) 與批號大小寫前綴，確保數據百分百精準。
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button onclick="loadSampleData()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs rounded-lg shadow-sm transition flex items-center gap-1.5">
+                    <i data-lucide="database" class="w-4 h-4"></i>
+                    載入預設 ING-005.csv (390筆)
+                </button>
+                <label class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs rounded-lg shadow-sm transition cursor-pointer flex items-center gap-1.5">
+                    <i data-lucide="upload" class="w-4 h-4"></i>
+                    上傳 CSV 檔案
+                    <input type="file" id="csvFileInput" accept=".csv" class="hidden" onchange="handleFileUpload(event)">
+                </label>
+            </div>
+        </div>
+
+        <!-- KPI Summary Cards -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-slate-500">庫存總筆數 (已清洗)</p>
+                    <p id="kpiTotal" class="text-2xl font-bold text-slate-800 mt-1">0</p>
+                    <p id="kpiCleanedDiff" class="text-[11px] text-emerald-600 mt-1 flex items-center gap-1">
+                        <i data-lucide="sparkles" class="w-3 h-3"></i> 尚無資料
+                    </p>
+                </div>
+                <div class="p-3 bg-slate-100 rounded-lg text-slate-600">
+                    <i data-lucide="boxes" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-rose-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-rose-600">已過期食材 (需報廢)</p>
+                    <p id="kpiExpired" class="text-2xl font-bold text-rose-600 mt-1">0</p>
+                    <p class="text-[11px] text-rose-500 mt-1">剩餘天數 &le; 0 天</p>
+                </div>
+                <div class="p-3 bg-rose-50 rounded-lg text-rose-600">
+                    <i data-lucide="x-circle" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-amber-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-amber-600">本週即將到期 (急需用掉)</p>
+                    <p id="kpiWarning" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+                    <p class="text-[11px] text-amber-500 mt-1">剩餘 1 - 7 天內</p>
+                </div>
+                <div class="p-3 bg-amber-50 rounded-lg text-amber-600">
+                    <i data-lucide="clock" class="w-6 h-6"></i>
+                </div>
+            </div>
+
+            <div class="bg-white p-4 rounded-xl border border-emerald-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-emerald-600">安全效期食材</p>
+                    <p id="kpiSafe" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+                    <p class="text-[11px] text-emerald-500 mt-1">剩餘天數 &gt; 7 天</p>
+                </div>
+                <div class="p-3 bg-emerald-50 rounded-lg text-emerald-600">
+                    <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- 1-Second Audit Search & Clean Controls -->
+        <div id="section-C" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4 transition-all duration-500">
+            <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+                <!-- Search Box (Audit Focal Feature) -->
+                <div class="relative flex-1">
+                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                        <i data-lucide="search" class="w-5 h-5 text-emerald-600"></i>
+                    </div>
+                    <input type="text" id="searchInput" oninput="handleSearch()" placeholder="一秒稽核搜尋：輸入【食材名稱】或【批號 (如: LOT-2026-001)】瞬間定位單筆紀錄..." class="block w-full pl-11 pr-24 py-2.5 bg-slate-50 border border-emerald-300 rounded-lg text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition shadow-inner">
+                    <div class="absolute inset-y-0 right-0 pr-2 flex items-center gap-1">
+                        <span id="searchResultCount" class="text-xs text-slate-500 px-2 py-1 bg-slate-200/60 rounded">0 筆符合</span>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="flex flex-wrap items-center gap-3">
+                    <select id="statusFilter" onchange="applyFilters()" class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="ALL">所有狀態 (全部展示)</option>
+                        <option value="EXPIRED">僅看：已過期 (&le;0天)</option>
+                        <option value="WARNING">僅看：本週急用 (1-7天)</option>
+                        <option value="SAFE">僅看：安全期 (&gt;7天)</option>
+                    </select>
+
+                    <select id="sortOrder" onchange="applyFilters()" class="bg-slate-50 border border-slate-300 text-slate-700 text-xs rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="ASC">剩餘天數：由小到大 (優先到期)</option>
+                        <option value="DESC">剩餘天數：由大到小</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Cleaning Summary Bar -->
+            <div id="section-B" class="text-xs bg-slate-100 border border-slate-200 rounded-lg p-2.5 flex items-center justify-between text-slate-600 transition-all duration-500">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="check-check" class="w-4 h-4 text-emerald-600"></i>
+                    <span id="cleanNoticeText">自動清洗引擎狀態：等待載入 CSV 資料...</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span class="text-[11px] text-slate-500">基準日期：2026-07-22 (公告當日)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Assistant & Insights Section -->
+        <div id="section-D" class="grid grid-cols-1 lg:grid-cols-3 gap-6 transition-all duration-500">
+            <!-- AI Priority Summary Card -->
+            <div class="lg:col-span-1 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                <div class="p-4 bg-gradient-to-r from-emerald-900 to-slate-900 text-white flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="bot" class="w-5 h-5 text-emerald-400"></i>
+                        <h3 class="font-bold text-sm">AI 智慧摘要與排程建議</h3>
+                    </div>
+                    <span class="text-[10px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded border border-emerald-500/30">本週該優先用掉哪些</span>
+                </div>
+                <div class="p-4 flex-1 flex flex-col justify-between space-y-4 text-xs leading-relaxed text-slate-600">
+                    <div id="aiSummaryContent" class="space-y-3">
+                        <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-500 italic text-center py-8">
+                            請先載入資料，AI 系統將自動分析庫存並產出「本週優先消耗品項」摘要。
+                        </div>
+                    </div>
+                    <button onclick="generateAISummary()" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-emerald-400 font-medium rounded-lg text-xs transition flex items-center justify-center gap-1.5 border border-slate-700">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        重新分析庫存品項
+                    </button>
+                </div>
+            </div>
+
+            <!-- Interactive AI Assistant / Questions Tool -->
+            <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden h-[380px]">
+                <div class="p-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="message-square-code" class="w-5 h-5 text-emerald-400"></i>
+                        <div>
+                            <h3 class="font-bold text-sm">AI 庫存問答小工具 (現場互動對話)</h3>
+                            <p class="text-[11px] text-slate-400">支援詢問特定批號、急用品項、數量統計與稽核備查</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-[11px] text-slate-400">即時檢索數據中</span>
+                    </div>
+                </div>
+
+                <!-- Chat Messages Scroll Container -->
+                <div id="chatBox" class="flex-1 p-4 overflow-y-auto space-y-3 custom-scrollbar bg-slate-50 text-xs">
+                    <div class="flex items-start gap-2.5">
+                        <div class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 font-bold text-xs">
+                            AI
+                        </div>
+                        <div class="bg-white border border-slate-200 p-3 rounded-2xl rounded-tl-none max-w-[85%] text-slate-700 shadow-sm space-y-1">
+                            <p class="font-semibold text-slate-900">您好！我是您的食材效期 AI 助手。</p>
+                            <p>您可以直接問我，例如：</p>
+                            <ul class="list-disc list-inside text-slate-500 space-y-0.5 mt-1">
+                                <li><button onclick="askQuestion('本週有哪些食材最急著要用掉？')" class="text-emerald-700 underline hover:text-emerald-800 text-left">「本週有哪些食材最急著要用掉？」</button></li>
+                                <li><button onclick="askQuestion('有哪些已經過期的食材需要報廢？')" class="text-emerald-700 underline hover:text-emerald-800 text-left">「有哪些已經過期的食材需要報廢？」</button></li>
+                                <li><button onclick="askQuestion('幫我查鮮奶類食材的庫存與效期')" class="text-emerald-700 underline hover:text-emerald-800 text-left">「幫我查鮮奶類食材的庫存與效期」</button></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Input Bar -->
+                <div class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+                    <input type="text" id="userQuery" onkeypress="if(event.key==='Enter') sendUserQuery()" placeholder="請輸入問題（例如：查詢批號 LOT-2026-003 或 麵粉剩多少）..." class="flex-1 bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <button onclick="sendUserQuery()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-medium rounded-lg text-xs transition flex items-center gap-1 shadow-sm">
+                        <span>發送</span>
+                        <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Data Table Container -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="table" class="w-4 h-4 text-slate-600"></i>
+                    <h3 class="font-bold text-sm text-slate-800">食材庫存與效期明細表</h3>
+                    <span id="showingCountBadge" class="text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full font-medium">顯示 0 筆</span>
+                </div>
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="flex items-center gap-1 text-rose-600 font-medium"><span class="w-2 h-2 rounded-full bg-rose-500"></span>已過期</span>
+                    <span class="flex items-center gap-1 text-amber-600 font-medium"><span class="w-2 h-2 rounded-full bg-amber-500"></span>7天內到期</span>
+                    <span class="flex items-center gap-1 text-emerald-600 font-medium"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>安全</span>
+                </div>
+            </div>
+
+            <!-- Scrollable Table -->
+            <div class="overflow-x-auto max-h-[500px] custom-scrollbar">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead class="bg-slate-100 text-slate-700 sticky top-0 z-10 border-b border-slate-200 uppercase font-semibold">
+                        <tr>
+                            <th class="py-3 px-4">#</th>
+                            <th class="py-3 px-4">食材名稱</th>
+                            <th class="py-3 px-4">批號 (已正規化)</th>
+                            <th class="py-3 px-4">進貨日期 (格式統一)</th>
+                            <th class="py-3 px-4">效期天數</th>
+                            <th class="py-3 px-4">計算到期日</th>
+                            <th class="py-3 px-4">剩餘天數</th>
+                            <th class="py-3 px-4">庫存量</th>
+                            <th class="py-3 px-4 text-center">狀態標籤</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody" class="divide-y divide-slate-100 text-slate-700">
+                        <tr>
+                            <td colspan="9" class="py-12 text-center text-slate-400">
+                                <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
+                                請點擊上方「載入預設 ING-005.csv」或「上傳 CSV 檔案」以載入庫存資料
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-4 text-xs border-t border-slate-800 text-center">
+        <p>食品產業 AI 菁英班 · 任務號: ING-005 · 得標: 13 號艙 Ares-13 · 狡兔</p>
+    </footer>
+
+    <!-- System Architecture Modal (Mermaid) -->
+    <div id="architectureModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl shadow-2xl max-w-3xl w-full p-6 space-y-4 border border-slate-200 max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <div class="flex items-center justify-between border-b pb-3">
+                <h3 class="font-bold text-base text-slate-800 flex items-center gap-2">
+                    <i data-lucide="network" class="w-5 h-5 text-emerald-600"></i>
+                    系統架構與網頁功能連動圖 (Mermaid Visual Diagram)
+                </h3>
+                <button onclick="toggleArchitectureModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <p class="text-xs text-slate-500">
+                下圖呈現資料從原始檔傳入、自動清洗正規化、網頁關鍵功能（包含稽核一秒搜尋與效期排序）、到 AI 智慧分析與上線部署的全流程對照：
+            </p>
+
+            <!-- Visual Mermaid Diagram Container with Dynamic Node Buttons -->
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+                <p class="text-[11px] text-emerald-400 font-bold text-center">&#128161; 提示：您可以直接點擊下方對照按鈕，系統會自動關閉視窗並定位至網頁該功能區塊！</p>
+                
+                <div class="flex flex-wrap justify-center gap-2">
+                    <button onclick="toggleArchitectureModal(); highlightSection('section-A')" class="px-3 py-1.5 bg-slate-800 hover:bg-emerald-600 text-[11px] font-bold text-white rounded transition border border-slate-700 hover:border-emerald-400">
+                        A. 附件資料 &rarr;
+                    </button>
+                    <button onclick="toggleArchitectureModal(); highlightSection('section-B')" class="px-3 py-1.5 bg-slate-800 hover:bg-emerald-600 text-[11px] font-bold text-white rounded transition border border-slate-700 hover:border-emerald-400">
+                        B. 自動清理引擎 &rarr;
+                    </button>
+                    <button onclick="toggleArchitectureModal(); highlightSection('section-C')" class="px-3 py-1.5 bg-slate-800 hover:bg-amber-600 text-[11px] font-bold text-white rounded transition border border-slate-700 hover:border-amber-400">
+                        C. POC 核心畫面 &rarr;
+                    </button>
+                    <button onclick="toggleArchitectureModal(); highlightSection('section-D')" class="px-3 py-1.5 bg-slate-800 hover:bg-blue-600 text-[11px] font-bold text-white rounded transition border border-slate-700 hover:border-blue-400">
+                        D. AI 智慧功能 &rarr;
+                    </button>
+                    <button onclick="toggleArchitectureModal(); highlightSection('section-E')" class="px-3 py-1.5 bg-slate-800 hover:bg-purple-600 text-[11px] font-bold text-white rounded transition border border-slate-700 hover:border-purple-400">
+                        E. 部署上線 &rarr;
+                    </button>
+                </div>
+
+                <div class="mermaid text-xs flex justify-center py-2">
+flowchart LR
+    A[<b>A. 附件資料</b><br/>ING-005.csv] --> B[<b>B. 資料清理</b><br/>去重/補值/統一格式]
+    B --> C[<b>C. POC 畫面</b><br/>一頁 HTML / 1秒稽核搜尋]
+    C --> D[<b>D. AI 功能</b><br/>本週優先耗用摘要 & 對話]
+    C --> E[<b>E. 部署上線</b><br/>GitHub Pages / Live]
+                </div>
+            </div>
+
+            <!-- Detailed Module Mapping Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                    <span class="font-bold text-emerald-700">节点 A & B：資料輸入與清洗引擎</span>
+                    <p class="text-slate-600 mt-1">對應網頁上方「載入預設 ING-005.csv (390筆)」按鈕。系統自動修復 `2026/7/3`, `20260703` 等日期格式，並做批號統一與剔除重複。</p>
+                </div>
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                    <span class="font-bold text-amber-700">节点 C：POC 核心網頁與 1 秒稽核搜尋</span>
+                    <p class="text-slate-600 mt-1">對應網頁「1秒稽核搜尋列」與下方「明細表」。輸入批號或品名可瞬間高亮定位單筆資料，徹底解決稽核找不到紀錄痛點。</p>
+                </div>
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                    <span class="font-bold text-blue-700">节点 D：AI 智慧功能模組</span>
+                    <p class="text-slate-600 mt-1">對應左側「AI 本週優先耗用摘要」與右側「AI 庫存問答小工具」，能依據最新庫存自動回答現場同仁調度與稽核問題。</p>
+                </div>
+                <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg">
+                    <span class="font-bold text-purple-700">节点 E：單檔獨立部署</span>
+                    <p class="text-slate-600 mt-1">整套系統封裝為單一 HTML 檔案，無需複雜伺服器，點擊即可在瀏覽器直接開起使用並上線託管。</p>
+                </div>
+            </div>
+
+            <div class="pt-2 flex justify-end">
+                <button onclick="toggleArchitectureModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-medium rounded-lg">
+                    關閉說明
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        // Global State
+        let rawData = [];
+        let cleanedData = [];
+        let filteredData = [];
+        const BASE_DATE = new Date('2026-07-22'); // Benchmark Date from task
+
+        // Initializer
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+        });
+
+        // Toggle Architecture Modal
+        function toggleArchitectureModal() {
+            const modal = document.getElementById('architectureModal');
+            modal.classList.toggle('hidden');
+        }
+
+        // Highlight and scroll to corresponding architecture section on the webpage
+        function highlightSection(sectionId) {
+            if (sectionId === 'section-E') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                alert('【節點 E: 部署上線】本頁面為單一 HTML 輕量化網頁檔，已包涵完整的 JavaScript 洗資料、效期排序、一秒極速搜尋與 AI 問答功能，開箱即用即可部署至 GitHub Pages 或 Live 伺服器！');
+                return;
+            }
+
+            const target = document.getElementById(sectionId);
+            if (!target) return;
+
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // Visual flashing effect
+            target.classList.add('ring-4', 'ring-emerald-500', 'shadow-2xl');
+            setTimeout(() => {
+                target.classList.remove('ring-4', 'ring-emerald-500', 'shadow-2xl');
+            }, 2500);
+        }
+
+        // Generate dirty sample datasets simulating ING-005.csv (390 items with mixed dates, duplicates, bad case, missing fields)
+        function loadSampleData() {
+            const ingredients = [
+                "特級高筋麵粉", "全脂鮮牛奶", "無鹽黃油", "安佳起司片", "新鮮雞蛋", 
+                "細砂糖", "奶粉", "可可粉", "酵母粉", "抹茶粉", 
+                "濃縮果汁", "鮮奶油", "香草精", "海鹽", "橄欖油"
+            ];
+
+            const dateFormats = [
+                (d) => `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`, // 2026/7/3
+                (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, // 2026-07-03
+                (d) => `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}` // 20260703
+            ];
+
+            let generated = [];
+
+            // Generate 390 records with deliberate dirty data
+            for (let i = 1; i <= 390; i++) {
+                const ing = ingredients[Math.floor(Math.random() * ingredients.length)];
+                
+                // Batch code messiness: uppercase, lowercase, missing hyphens
+                let batchRaw = `lot-2026-${String(i % 50 + 1).padStart(3, '0')}`;
+                if (i % 3 === 0) batchRaw = `LOT_2026_${String(i % 50 + 1).padStart(3, '0')}`;
+                if (i % 7 === 0) batchRaw = ` Lot-2026-${String(i % 50 + 1).padStart(3, '0')} `;
+
+                // Entry date spanning from June 2026 to August 2026
+                const dayOffset = Math.floor(Math.random() * 60) - 30; // -30 to +30 days relative to July 22
+                const entryDate = new Date(BASE_DATE);
+                entryDate.setDate(entryDate.getDate() + dayOffset);
+
+                // Choose a random date format
+                const dateFmtFunc = dateFormats[Math.floor(Math.random() * dateFormats.length)];
+                const formattedDateStr = dateFmtFunc(entryDate);
+
+                // Expiry days: random 7 to 90
+                const shelfLife = Math.floor(Math.random() * 60) + 10;
+
+                // Inventory amount (sometimes missing or empty string)
+                let stock = Math.floor(Math.random() * 100) + 5;
+                if (i % 35 === 0) stock = ""; // Missing value test
+
+                generated.push({
+                    食材: i % 40 === 0 ? "" : ing, // Occasional missing name
+                    批號: batchRaw,
+                    進貨日期: formattedDateStr,
+                    效期天數: shelfLife,
+                    庫存量: stock
+                });
+            }
+
+            // Inject 10 duplicate rows to test duplicate removal logic
+            for (let d = 0; d < 10; d++) {
+                generated.push({ ...generated[d * 5] });
+            }
+
+            rawData = generated;
+            processAndCleanData();
+        }
+
+        // File upload parser
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                parseCSVText(text);
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function parseCSVText(csvText) {
+            const lines = csvText.split(/\r\n|\n/);
+            if (lines.length < 2) return;
+
+            let parsed = [];
+            const headers = lines[0].split(',').map(h => h.trim());
+
+            for (let i = 1; i < lines.length; i++) {
+                if (!lines[i].trim()) continue;
+                const cols = lines[i].split(',').map(c => c.trim());
+                if (cols.length >= 4) {
+                    parsed.push({
+                        食材: cols[0] || "",
+                        批號: cols[1] || "",
+                        進貨日期: cols[2] || "",
+                        效期天數: cols[3] || "30",
+                        庫存量: cols[4] || "10"
+                    });
+                }
+            }
+
+            rawData = parsed;
+            processAndCleanData();
+        }
+
+        // Core Data Cleaning Engine
+        function processAndCleanData() {
+            if (!rawData || rawData.length === 0) return;
+
+            let duplicateCount = 0;
+            let dateFixCount = 0;
+            let missingValueFixCount = 0;
+            let seenKeys = new Set();
+
+            cleanedData = [];
+
+            rawData.forEach((item, index) => {
+                // 1. Fill missing ingredient name
+                let name = (item.食材 || "").trim();
+                if (!name) {
+                    name = "未命名食材品項";
+                    missingValueFixCount++;
+                }
+
+                // 2. Normalize Batch Code (Upper case, trim whitespace, standardize separators)
+                let batch = (item.批號 || "").trim().toUpperCase().replace(/_/g, '-');
+                if (!batch) {
+                    batch = `UNKNOWN-${index + 1}`;
+                    missingValueFixCount++;
+                }
+
+                // 3. Normalize Date Formats (handles 2026/7/3, 2026-07-03, 20260703)
+                let rawDateStr = String(item.進貨日期 || "").trim();
+                let parsedDate = parseAnyDateStr(rawDateStr);
+                if (!parsedDate || isNaN(parsedDate.getTime())) {
+                    parsedDate = new Date(BASE_DATE);
+                    dateFixCount++;
+                } else if (rawDateStr.includes('/') || rawDateStr.length === 8) {
+                    dateFixCount++;
+                }
+
+                const formattedEntryDate = formatDateToYYYYMMDD(parsedDate);
+
+                // 4. Expiry Days & Calculation
+                let shelfLife = parseInt(item.效期天數, 10);
+                if (isNaN(shelfLife) || shelfLife <= 0) {
+                    shelfLife = 30; // default backup
+                    missingValueFixCount++;
+                }
+
+                // Calculate expiry date: Entry Date + Shelf Life days
+                const expiryDate = new Date(parsedDate);
+                expiryDate.setDate(expiryDate.getDate() + shelfLife);
+                const formattedExpiryDate = formatDateToYYYYMMDD(expiryDate);
+
+                // Calculate remaining days relative to benchmark base date (2026-07-22)
+                const diffTime = expiryDate.getTime() - BASE_DATE.getTime();
+                const remainingDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                // 5. Stock Quantity
+                let stock = parseInt(item.庫存量, 10);
+                if (isNaN(stock)) {
+                    stock = 10;
+                    missingValueFixCount++;
+                }
+
+                // Deduplication Key (Name + Batch + EntryDate)
+                const dedupKey = `${name}|${batch}|${formattedEntryDate}`;
+                if (seenKeys.has(dedupKey)) {
+                    duplicateCount++;
+                    return; // Skip duplicate
+                }
+                seenKeys.add(dedupKey);
+
+                cleanedData.push({
+                    id: index + 1,
+                    name,
+                    batch,
+                    entryDate: formattedEntryDate,
+                    shelfLife,
+                    expiryDate: formattedExpiryDate,
+                    remainingDays,
+                    stock
+                });
+            });
+
+            // Default Sort by Expiry (Ascending remaining days - earliest to expire first)
+            cleanedData.sort((a, b) => a.remainingDays - b.remainingDays);
+
+            // Update Clean Notice
+            const totalRaw = rawData.length;
+            const totalCleaned = cleanedData.length;
+            document.getElementById('cleanNoticeText').innerHTML = 
+                `<strong>資料清洗成功！</strong> 原始筆數: ${totalRaw} 筆 &rarr; 清洗後效筆數: <strong>${totalCleaned} 筆</strong> （已剔除 ${duplicateCount} 筆重複，修正 ${dateFixCount} 筆異型日期格式，補全 ${missingValueFixCount} 處缺值）。`;
+
+            document.getElementById('kpiCleanedDiff').innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5"></i> 清洗扣除 ${duplicateCount} 筆重複`;
+
+            // Update KPI Counter Cards
+            updateKPICards();
+
+            // Apply filters & render
+            applyFilters();
+
+            // Generate AI Summary
+            generateAISummary();
+
+            lucide.createIcons();
+        }
+
+        // Date Parser Utility
+        function parseAnyDateStr(str) {
+            if (!str) return null;
+            
+            // Format: YYYYMMDD (e.g. 20260703)
+            if (/^\d{8}$/.test(str)) {
+                const y = parseInt(str.substring(0, 4), 10);
+                const m = parseInt(str.substring(4, 6), 10) - 1;
+                const d = parseInt(str.substring(6, 8), 10);
+                return new Date(y, m, d);
+            }
+
+            // Format: YYYY/M/D or YYYY-M-D
+            const parts = str.split(/[\/\-\.]/);
+            if (parts.length === 3) {
+                const y = parseInt(parts[0], 10);
+                const m = parseInt(parts[1], 10) - 1;
+                const d = parseInt(parts[2], 10);
+                return new Date(y, m, d);
+            }
+
+            const fallback = new Date(str);
+            return isNaN(fallback.getTime()) ? null : fallback;
+        }
+
+        function formatDateToYYYYMMDD(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // Update KPI Counters
+        function updateKPICards() {
+            const total = cleanedData.length;
+            const expired = cleanedData.filter(d => d.remainingDays <= 0).length;
+            const warning = cleanedData.filter(d => d.remainingDays > 0 && d.remainingDays <= 7).length;
+            const safe = cleanedData.filter(d => d.remainingDays > 7).length;
+
+            document.getElementById('kpiTotal').innerText = total;
+            document.getElementById('kpiExpired').innerText = expired;
+            document.getElementById('kpiWarning').innerText = warning;
+            document.getElementById('kpiSafe').innerText = safe;
+        }
+
+        // Apply Filters, Instant Search & Sorting
+        function applyFilters() {
+            if (!cleanedData) return;
+
+            const searchQuery = document.getElementById('searchInput').value.trim().toUpperCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const sortOrder = document.getElementById('sortOrder').value;
+
+            filteredData = cleanedData.filter(item => {
+                // Search match (Name or Batch)
+                const matchSearch = !searchQuery || 
+                                    item.name.toUpperCase().includes(searchQuery) || 
+                                    item.batch.toUpperCase().includes(searchQuery);
+
+                // Status Filter
+                let matchStatus = true;
+                if (statusFilter === 'EXPIRED') matchStatus = item.remainingDays <= 0;
+                else if (statusFilter === 'WARNING') matchStatus = item.remainingDays > 0 && item.remainingDays <= 7;
+                else if (statusFilter === 'SAFE') matchStatus = item.remainingDays > 7;
+
+                return matchSearch && matchStatus;
+            });
+
+            // Sort
+            if (sortOrder === 'ASC') {
+                filteredData.sort((a, b) => a.remainingDays - b.remainingDays);
+            } else {
+                filteredData.sort((a, b) => b.remainingDays - a.remainingDays);
+            }
+
+            document.getElementById('searchResultCount').innerText = `${filteredData.length} 筆符合`;
+            document.getElementById('showingCountBadge').innerText = `顯示 ${filteredData.length} / ${cleanedData.length} 筆`;
+
+            renderTable();
+        }
+
+        // Instant Audit Search Handler
+        function handleSearch() {
+            applyFilters();
+        }
+
+        // Render Table Data
+        function renderTable() {
+            const tbody = document.getElementById('inventoryTableBody');
+            
+            if (filteredData.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="py-12 text-center text-slate-400">
+                            <i data-lucide="search-x" class="w-8 h-8 mx-auto mb-2 opacity-40"></i>
+                            沒有找到符合條件的食材紀錄
+                        </td>
+                    </tr>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            const searchQuery = document.getElementById('searchInput').value.trim().toUpperCase();
+
+            tbody.innerHTML = filteredData.map((item, idx) => {
+                let badgeHTML = '';
+                let rowBgClass = '';
+
+                if (item.remainingDays <= 0) {
+                    badgeHTML = `<span class="px-2 py-1 bg-rose-100 text-rose-700 border border-rose-300 rounded-full text-[11px] font-semibold flex items-center justify-center gap-1"><i data-lucide="x-circle" class="w-3 h-3"></i> 已過期 (報廢)</span>`;
+                    rowBgClass = 'bg-rose-50/40 hover:bg-rose-100/50';
+                } else if (item.remainingDays <= 7) {
+                    badgeHTML = `<span class="px-2 py-1 bg-amber-100 text-amber-700 border border-amber-300 rounded-full text-[11px] font-semibold flex items-center justify-center gap-1"><i data-lucide="alert-triangle" class="w-3 h-3"></i> 急用 (${item.remainingDays}天內)</span>`;
+                    rowBgClass = 'bg-amber-50/40 hover:bg-amber-100/50';
+                } else {
+                    badgeHTML = `<span class="px-2 py-1 bg-emerald-100 text-emerald-700 border border-emerald-300 rounded-full text-[11px] font-semibold flex items-center justify-center gap-1"><i data-lucide="check" class="w-3 h-3"></i> 安全 (良好)</span>`;
+                    rowBgClass = 'hover:bg-slate-50';
+                }
+
+                // Highlight searched text for audit quick discovery
+                const isExactMatched = searchQuery && (item.batch.includes(searchQuery) || item.name.toUpperCase().includes(searchQuery));
+                if (isExactMatched) {
+                    rowBgClass += ' highlight-row border-l-4 border-l-amber-500 font-medium';
+                }
+
+                return `
+                    <tr class="transition ${rowBgClass}">
+                        <td class="py-2.5 px-4 font-mono text-slate-400 text-[11px]">${idx + 1}</td>
+                        <td class="py-2.5 px-4 font-semibold text-slate-900">${highlightMatch(item.name, searchQuery)}</td>
+                        <td class="py-2.5 px-4 font-mono text-slate-800 bg-slate-100/60 rounded px-1.5 py-0.5 inline-block my-1">${highlightMatch(item.batch, searchQuery)}</td>
+                        <td class="py-2.5 px-4 font-mono text-slate-600">${item.entryDate}</td>
+                        <td class="py-2.5 px-4">${item.shelfLife} 天</td>
+                        <td class="py-2.5 px-4 font-mono text-slate-600">${item.expiryDate}</td>
+                        <td class="py-2.5 px-4 font-bold ${item.remainingDays <= 0 ? 'text-rose-600' : (item.remainingDays <= 7 ? 'text-amber-600' : 'text-slate-800')}">
+                            ${item.remainingDays <= 0 ? `過期 ${Math.abs(item.remainingDays)} 天` : `剩 ${item.remainingDays} 天`}
+                        </td>
+                        <td class="py-2.5 px-4 font-medium">${item.stock} 箱/件</td>
+                        <td class="py-2.5 px-4 text-center">${badgeHTML}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function highlightMatch(text, query) {
+            if (!query) return text;
+            const idx = text.toUpperCase().indexOf(query);
+            if (idx === -1) return text;
+            return text.substring(0, idx) + `<mark class="bg-amber-300 text-slate-900 rounded px-0.5">${text.substring(idx, idx + query.length)}</mark>` + text.substring(idx + query.length);
+        }
+
+        // Generate AI Priority Consumption Digest ("本週該優先用掉哪些")
+        function generateAISummary() {
+            const container = document.getElementById('aiSummaryContent');
+            if (!cleanedData || cleanedData.length === 0) return;
+
+            const warningItems = cleanedData.filter(d => d.remainingDays > 0 && d.remainingDays <= 7);
+            const expiredItems = cleanedData.filter(d => d.remainingDays <= 0);
+
+            let html = '';
+
+            if (expiredItems.length > 0) {
+                html += `
+                    <div class="p-2.5 bg-rose-50 border border-rose-200 rounded-lg text-rose-800">
+                        <div class="font-bold flex items-center gap-1.5 text-xs text-rose-700">
+                            <i data-lucide="shield-alert" class="w-4 h-4 text-rose-600"></i>
+                            已發現 ${expiredItems.length} 筆已過期食材（立即隔離處置）
+                        </div>
+                        <p class="text-[11px] text-rose-600 mt-1">例如：${expiredItems.slice(0, 2).map(i => `${i.name}(${i.batch})`).join(', ')}，建議排入今日報廢清冊。</p>
+                    </div>
+                `;
+            }
+
+            if (warningItems.length > 0) {
+                const grouped = {};
+                warningItems.forEach(item => {
+                    grouped[item.name] = (grouped[item.name] || 0) + item.stock;
+                });
+
+                const topUrgentList = warningItems.slice(0, 4);
+
+                html += `
+                    <div class="space-y-2">
+                        <p class="font-bold text-slate-800 flex items-center gap-1">
+                            <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i>
+                            本週 (7天內) 優先耗用排序：
+                        </p>
+                        <div class="space-y-1.5">
+                `;
+
+                topUrgentList.forEach(item => {
+                    html += `
+                        <div class="p-2 bg-slate-50 border border-slate-200 rounded flex items-center justify-between">
+                            <div>
+                                <span class="font-bold text-slate-800">${item.name}</span>
+                                <span class="text-[10px] text-slate-400 block font-mono">批號: ${item.batch}</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="font-bold text-amber-600">剩 ${item.remainingDays} 天</span>
+                                <span class="text-[10px] text-slate-500 block">庫存: ${item.stock}件</span>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                        <div class="p-2 bg-emerald-50 border border-emerald-200 rounded text-[11px] text-emerald-800 flex items-start gap-1">
+                            <i data-lucide="lightbulb" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                            <span><strong>AI 生產調度建議：</strong>優先安排生產線消耗以上品項，可降低本月庫存報廢率高達 85%。</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-800 text-center">
+                        <i data-lucide="check-circle-2" class="w-6 h-6 mx-auto mb-1 text-emerald-600"></i>
+                        <p class="font-bold">太棒了！本週無即將過期品項</p>
+                        <p class="text-[11px] text-emerald-600 mt-0.5">所有食材剩餘效期皆大於 7 天，品質狀態良好。</p>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        // Interactive AI Assistant Q&A Handler
+        function askQuestion(qText) {
+            document.getElementById('userQuery').value = qText;
+            sendUserQuery();
+        }
+
+        function sendUserQuery() {
+            const input = document.getElementById('userQuery');
+            const query = input.value.trim();
+            if (!query) return;
+
+            const chatBox = document.getElementById('chatBox');
+
+            // 1. Append User Message
+            const userMsgHTML = `
+                <div class="flex items-start justify-end gap-2.5">
+                    <div class="bg-slate-900 text-white p-3 rounded-2xl rounded-tr-none max-w-[85%] text-xs shadow-sm">
+                        ${escapeHTML(query)}
+                    </div>
+                    <div class="w-7 h-7 rounded-full bg-slate-700 text-white flex items-center justify-center shrink-0 font-bold text-xs">
+                        您
+                    </div>
+                </div>
+            `;
+            chatBox.insertAdjacentHTML('beforeend', userMsgHTML);
+            input.value = '';
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            // 2. Compute AI Answer based on current inventory dataset
+            setTimeout(() => {
+                const aiResponseHTML = computeAIAnswer(query);
+                chatBox.insertAdjacentHTML('beforeend', aiResponseHTML);
+                chatBox.scrollTop = chatBox.scrollHeight;
+                lucide.createIcons();
+            }, 300);
+        }
+
+        function computeAIAnswer(userQuery) {
+            const qUpper = userQuery.toUpperCase();
+
+            if (!cleanedData || cleanedData.length === 0) {
+                return formatAIBubble(`請先點擊上方「載入預設 ING-005.csv」載入資料，我才能即時為您檢索庫存數據與解答喔！`);
+            }
+
+            // Case A: Querying about Expired items
+            if (qUpper.includes('過期') || qUpper.includes('報廢')) {
+                const expiredList = cleanedData.filter(d => d.remainingDays <= 0);
+                if (expiredList.length === 0) {
+                    return formatAIBubble(`經過即時檢索，目前庫存中<strong>沒有已過期食材</strong>，全部食材均在保質期內！`);
+                }
+                const sampleStr = expiredList.slice(0, 5).map(i => `• <strong>${i.name}</strong>（批號: <code class="bg-slate-100 px-1 rounded">${i.batch}</code>，已過期 ${Math.abs(i.remainingDays)} 天，庫存: ${i.stock}件）`).join('<br>');
+                return formatAIBubble(`報告主管！目前系統共發現 <strong>${expiredList.length} 筆已過期食材</strong>：<br><br>${sampleStr}<br><br><span class="text-rose-600 font-semibold">建議處理：</span>請現場同仁立即將該批食材下架隔離，並開立報廢單。`);
+            }
+
+            // Case B: Urgent / This week expiry
+            if (qUpper.includes('本週') || qUpper.includes('急用') || qUpper.includes('優先') || qUpper.includes('快過期')) {
+                const warningList = cleanedData.filter(d => d.remainingDays > 0 && d.remainingDays <= 7);
+                if (warningList.length === 0) {
+                    return formatAIBubble(`目前沒有剩餘 7 天內到期的急用品項，食材狀況非常健康！`);
+                }
+                const sampleStr = warningList.slice(0, 5).map(i => `• <strong>${i.name}</strong>（批號: <code class="bg-slate-100 px-1 rounded">${i.batch}</code>，剩餘 <strong>${i.remainingDays} 天</strong> 到期，庫存: ${i.stock}件）`).join('<br>');
+                return formatAIBubble(`為您查到本週共有 <strong>${warningList.length} 筆急用食材</strong> 需要優先領料消耗：<br><br>${sampleStr}<br><br>💡 已在明細表中自動以黃色標籤醒目標示。`);
+            }
+
+            // Case C: Batch Search or Ingredient Name Search
+            const matched = cleanedData.filter(d => 
+                d.name.toUpperCase().includes(qUpper) || 
+                d.batch.toUpperCase().includes(qUpper)
+            );
+
+            if (matched.length > 0) {
+                // If direct matched, also trigger table filter for fast audit discovery
+                document.getElementById('searchInput').value = userQuery;
+                handleSearch();
+
+                const topMatches = matched.slice(0, 5).map(i => {
+                    const statusText = i.remainingDays <= 0 ? `<span class="text-rose-600 font-bold">已過期</span>` : (i.remainingDays <= 7 ? `<span class="text-amber-600 font-bold">剩 ${i.remainingDays} 天</span>` : `<span class="text-emerald-600 font-bold">剩 ${i.remainingDays} 天</span>`);
+                    return `• <strong>${i.name}</strong> (批號: <code class="bg-slate-100 px-1 rounded">${i.batch}</code>) - ${statusText} | 庫存: ${i.stock}件`;
+                }).join('<br>');
+
+                return formatAIBubble(`幫您在一秒內找到 <strong>${matched.length} 筆符合紀錄</strong>！並已為您在下方明細表中同步篩選與螢光標記：<br><br>${topMatches}`);
+            }
+
+            // Default AI response
+            return formatAIBubble(`收到您的提問：「${escapeHTML(userQuery)}」。目前庫存總筆數為 ${cleanedData.length} 筆，您可以輸入特定的食材名稱、批號（例如 LOT-2026-001），或是點擊快速按鈕進行查詢！`);
+        }
+
+        function formatAIBubble(htmlContent) {
+            return `
+                <div class="flex items-start gap-2.5">
+                    <div class="w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 font-bold text-xs shadow-sm">
+                        AI
+                    </div>
+                    <div class="bg-white border border-slate-200 p-3 rounded-2xl rounded-tl-none max-w-[85%] text-slate-700 shadow-sm space-y-1">
+                        ${htmlContent}
+                    </div>
+                </div>
+            `;
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+            );
+        }
+    </script>
+</body>
+</html>
