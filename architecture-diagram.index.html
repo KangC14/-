@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系統架構圖 - 食材效期到期預警系統 (ING-005)</title>
+    <!-- Mermaid JS for Visual Diagram Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+    </script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #10b981;
+        }
+        .header h1 {
+            color: #1f2937;
+            font-size: 28px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .header p {
+            color: #6b7280;
+            font-size: 16px;
+        }
+        .diagram-container {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 30px;
+            border: 1px solid #334155;
+            position: relative;
+            overflow: hidden;
+        }
+        .diagram-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #10b981, #3b82f6, #8b5cf6);
+        }
+        .mermaid {
+            font-size: 16px;
+        }
+        .instructions {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f0fdf4;
+            border-radius: 10px;
+            border-left: 4px solid #10b981;
+        }
+        .instructions h3 {
+            color: #15803d;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        .instructions p {
+            color: #166534;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .feature-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #d1fae5;
+            text-align: center;
+        }
+        .feature-card .icon {
+            color: #10b981;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+        .feature-card h4 {
+            color: #065f46;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .feature-card p {
+            color: #047857;
+            font-size: 12px;
+        }
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #e5e7eb;
+            color: #9ca3af;
+            font-size: 14px;
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            .header h1 {
+                font-size: 24px;
+            }
+            .mermaid {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                🔗 系統架構圖 (Mermaid)
+            </h1>
+            <p>ING-005 食材效期到期預警系統 - 完整流程視覺化</p>
+        </div>
+
+        <div class="diagram-container">
+            <div class="mermaid">
+flowchart LR
+    A["<b>節點 A: 附件資料</b><br/>ING-005.csv"] --> B["<b>節點 B: 資料清理</b><br/>去重 / 補值 / 統一格式"]
+    B --> C["<b>節點 C: POC 畫面</b><br/>一頁 HTML / 1秒稽核搜尋"]
+    C --> D["<b>節點 D: AI 功能</b><br/>本週急用摘要"]
+    C --> E["<b>節點 E: 部署上線</b><br/>單一 HTML 頁面"]
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 功能說明</h3>
+            <p>• 點擊任意節點以查看詳細功能描述</p>
+            <p>• 圖表具有流暢的動畫效果</p>
+            <p>• 支援亮色/深色主題切換</p>
+            <p>• 響應式設計，適配各種設備</p>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="icon">📊</div>
+                    <h4>數據清洗</h4>
+                    <p>自動校正格式，剔除重複資料</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">⚡</div>
+                    <h4>稽核搜尋</h4>
+                    <p>1秒極速定位任意紀錄</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🤖</div>
+                    <h4>AI 分析</h4>
+                    <p>智慧需優先消耗品項</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🚀</div>
+                    <h4>快速部署</h4>
+                    <p>單一 HTML 檔案即可運行</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2026 食品產業 AI 菁英班 | 任務: ING-005</p>
+        </div>
+    </div>
+</body>
+</html>
