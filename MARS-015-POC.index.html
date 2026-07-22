@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MARS-015 火星基地艙溫異常事件分析 POC</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0a0e17;color:#e0e6ed;line-height:1.6}
+.header{background:linear-gradient(135deg,#1a1f35 0%,#0d1117 100%);border-bottom:1px solid #21262d;padding:20px 30px;display:flex;align-items:center;gap:20px}
+.header h1{font-size:22px;color:#58a6ff;font-weight:600}
+.header .badge{background:#238636;color:#fff;padding:3px 10px;border-radius:12px;font-size:12px}
+.stats-bar{display:flex;gap:15px;padding:15px 30px;background:#161b22;border-bottom:1px solid #21262d;flex-wrap:wrap}
+.stat-card{background:#0d1117;border:1px solid #21262d;border-radius:8px;padding:12px 20px;min-width:140px}
+.stat-card .label{font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:0.5px}
+.stat-card .value{font-size:24px;font-weight:700;color:#58a6ff}
+.stat-card .value.warn{color:#f0883e}
+.stat-card .value.danger{color:#f85149}
+.stat-card .value.ok{color:#3fb950}
+.container{display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:calc(100vh - 140px)}
+.panel{border:1px solid #21262d;background:#0d1117;overflow:hidden}
+.panel-header{background:#161b22;padding:12px 20px;border-bottom:1px solid #21262d;font-weight:600;font-size:14px;color:#c9d1d9;display:flex;align-items:center;gap:8px}
+.panel-header .icon{font-size:16px}
+.panel-body{padding:16px 20px;overflow-y:auto;max-height:calc(100vh - 260px)}
+.full-width{grid-column:1/-1}
+.tabs{display:flex;gap:0;border-bottom:1px solid #21262d;background:#161b22}
+.tab{padding:10px 20px;cursor:pointer;font-size:13px;color:#8b949e;border-bottom:2px solid transparent;transition:all .2s}
+.tab:hover{color:#c9d1d9}
+.tab.active{color:#58a6ff;border-bottom-color:#58a6ff}
+.tab-content{display:none}
+.tab-content.active{display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#161b22;color:#8b949e;font-weight:600;text-align:left;padding:10px 12px;border-bottom:1px solid #21262d;position:sticky;top:0;z-index:1}
+td{padding:8px 12px;border-bottom:1px solid #161b22;color:#c9d1d9}
+tr:hover td{background:#161b22}
+.badge-event{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:500}
+.badge-brown{background:#3d1f00;color:#f0883e}
+.badge-yellow{background:#2d2200;color:#d29922}
+.badge-white{background:#1a2332;color:#58a6ff}
+.badge-slow{background:#1a1a2e;color:#a371f7}
+.badge-edge{background:#2d0a0a;color:#f85149}
+.badge-none{background:#0d2818;color:#3fb950}
+.chart-bar{display:flex;align-items:end;gap:3px;height:120px;padding:10px 0}
+.bar-group{display:flex;flex-direction:column;align-items:center;flex:1;gap:4px}
+.bar{border-radius:3px 3px 0 0;min-width:20px;transition:all .3s;cursor:pointer;position:relative}
+.bar:hover{opacity:.8;transform:scaleY(1.05);transform-origin:bottom}
+.bar-label{font-size:10px;color:#8b949e;text-align:center;white-space:nowrap}
+.bar-value{font-size:10px;color:#c9d1d9;text-align:center;font-weight:600}
+.timeline{position:relative;padding-left:30px}
+.timeline::before{content:'';position:absolute;left:12px;top:0;bottom:0;width:2px;background:#21262d}
+.timeline-item{position:relative;margin-bottom:12px;padding:10px 14px;background:#161b22;border:1px solid #21262d;border-radius:6px;font-size:13px}
+.timeline-item::before{content:'';position:absolute;left:-24px;top:14px;width:10px;height:10px;border-radius:50%;border:2px solid #58a6ff;background:#0d1117}
+.timeline-item.anomaly::before{background:#f85149;border-color:#f85149}
+.timeline-item .t-date{color:#8b949e;font-size:11px}
+.timeline-item .t-cabin{color:#58a6ff;font-weight:600;margin-left:8px}
+.timeline-item .t-temp{color:#d29922;margin-left:8px}
+.timeline-item .t-desc{color:#c9d1d9;margin-top:4px}
+.ai-panel{background:linear-gradient(135deg,#0d1117 0%,#16132a 100%);border:1px solid #2d1f5e}
+.ai-panel .panel-header{background:linear-gradient(90deg,#1a1040,#161b22);border-bottom:1px solid #2d1f5e}
+.ai-output{background:#0a0e17;border:1px solid #2d1f5e;border-radius:8px;padding:16px;margin-top:10px;font-size:13px;line-height:1.8}
+.ai-output h4{color:#a371f7;margin-bottom:8px;font-size:14px}
+.ai-output .insight{margin-bottom:12px;padding:10px;background:#16132a;border-left:3px solid #a371f7;border-radius:0 6px 6px 0}
+.ai-output .insight strong{color:#d2a8ff}
+.ai-output .highlight{color:#f0883e;font-weight:600}
+.cabin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.cabin-card{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:14px;text-align:center}
+.cabin-card .cabin-name{font-size:16px;font-weight:700;color:#58a6ff;margin-bottom:6px}
+.cabin-card .cabin-count{font-size:28px;font-weight:700;color:#f0883e}
+.cabin-card .cabin-detail{font-size:11px;color:#8b949e;margin-top:4px}
+.filter-bar{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.filter-bar select,.filter-bar input{background:#161b22;border:1px solid #21262d;color:#c9d1d9;padding:6px 12px;border-radius:6px;font-size:13px}
+.filter-bar label{font-size:12px;color:#8b949e}
+.loading{display:flex;align-items:center;justify-content:center;height:200px;color:#8b949e}
+.toast{position:fixed;bottom:20px;right:20px;background:#161b22;border:1px solid #238636;border-radius:8px;padding:12px 20px;color:#3fb950;font-size:13px;z-index:999;opacity:0;transition:opacity .3s}
+.toast.show{opacity:1}
+.heat-row{display:flex;gap:2px;margin-bottom:2px}
+.heat-cell{width:24px;height:24px;border-radius:3px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;font-size:9px;color:transparent}
+.heat-cell:hover{color:#fff;transform:scale(1.2);z-index:2}
+.legend{display:flex;gap:12px;margin-top:10px;font-size:11px;color:#8b949e}
+.legend-item{display:flex;align-items:center;gap:4px}
+.legend-color{width:14px;height:14px;border-radius:3px}
+#scrollTable{max-height:400px;overflow-y:auto}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🔴 MARS-015 火星基地艙溫異常事件分析</h1>
+  <span class="badge">POC v1.0</span>
+</div>
+
+<div class="stats-bar" id="statsBar"></div>
+
+<div class="container">
+  <!-- 左上：時間軸 -->
+  <div class="panel">
+    <div class="panel-header"><span class="icon">📅</span>事件時間軸</div>
+    <div class="panel-body" id="timelinePanel"></div>
+  </div>
+
+  <!-- 右上：艙段統計 -->
+  <div class="panel">
+    <div class="panel-header"><span class="icon">📊</span>依艙段統計</div>
+    <div class="panel-body" id="cabinPanel"></div>
+  </div>
+
+  <!-- 左下：AI 分析 -->
+  <div class="panel ai-panel">
+    <div class="panel-header"><span class="icon">🤖</span>AI 時段異常歸納分析</div>
+    <div class="panel-body" id="aiPanel"></div>
+  </div>
+
+  <!-- 右下：時段熱力圖 -->
+  <div class="panel">
+    <div class="panel-header"><span class="icon">🌡️</span>時段×月份 熱力圖</div>
+    <div class="panel-body" id="heatPanel"></div>
+  </div>
+
+  <!-- 底部全寬：資料表 -->
+  <div class="panel full-width">
+    <div class="panel-header"><span class="icon">📋</span>原始資料（已清洗）</div>
+    <div class="filter-bar" style="padding:10px 20px;background:#161b22;border-bottom:1px solid #21262d">
+      <label>艙段:</label>
+      <select id="filterCabin"><option value="">全部</option></select>
+      <label>事件:</label>
+      <select id="filterEvent"><option value="">全部</option></select>
+      <label>月份:</label>
+      <select id="filterMonth"><option value="">全部</option></select>
+      <label>搜尋:</label>
+      <input type="text" id="filterSearch" placeholder="關鍵字..." style="width:150px">
+    </div>
+    <div id="scrollTable" style="max-height:400px;overflow-y:auto"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const RAW_CSV = `日期,時段,艙段,溫度,事件描述
+20310101,早班,B艙,80.6°F,根部褐化
+2031/2/2,夜間,E艙,27.9°C,葉片出現黃斑
+2031/3/3,06:00-12:00,B艙,25.8°C,無明顯異常
+2031/4/4,06:00-12:00,F艙,22.3°C,根部褐化
+20310505,12:00-18:00,E艙,54.3°F,表面白粉
+20310606,00:00-06:00,A艙,30.4°C,表面白粉
+20310707,00:00-06:00,B艙,28.3°C,根部褐化
+2031/8/8,早班,A艙,57.9°F,生長遲緩
+2031/9/9,06:00-12:00,B艙,21.0°C,邊緣枯萎
+20311010,夜間,B艙,70.7°F,無明顯異常
+2031-11-11,早班,F艙,6.0°C,根部褐化
+2031-12-12,12:00-18:00,E艙,76.1°F,生長遲緩
+,夜間,B艙,19.3°C,表面白粉
+2031/2/14,00:00-06:00,E艙,90.9°F,邊緣枯萎
+2031-03-15,06:00-12:00,C艙,31.3°C,表面白粉
+2031/4/16,12:00-18:00,B艙,5.4°C,生長遲緩
+2031-05-17,早班,E艙,31.4°C,邊緣枯萎
+20310618,00:00-06:00,F艙,44.6°F,表面白粉
+20310719,12:00-18:00,B艙,11.3°C,無明顯異常
+2031-08-20,夜間,B艙,16.0°C,無明顯異常
+20310921,早班,E艙,90.3°F,根部褐化
+20311022,06:00-12:00,F艙,15.2°C,根部褐化
+2031-11-23,12:00-18:00,E艙,36.5°F,邊緣枯萎
+2031/12/24,06:00-12:00,F艙,86.9°F,葉片出現黃斑
+2031-01-25,06:00-12:00,,86.0°F,葉片出現黃斑
+2031-02-26,夜間,C艙,9.3°C,表面白粉
+2031-03-27,早班,B艙,5.2°C,根部褐化
+2031-04-28,12:00-18:00,A艙,17.5°C,無明顯異常
+20310501,00:00-06:00,B艙,24.8°C,生長遲緩
+20310602,12:00-18:00,E艙,72.0°F,根部褐化
+20310703,00:00-06:00,C艙,57.4°F,表面白粉
+20310804,00:00-06:00,C艙,84.2°F,根部褐化
+2031-09-05,12:00-18:00,B艙,68.7°F,邊緣枯萎
+2031-10-06,12:00-18:00,D艙,14.1°C,根部褐化
+20311107,12:00-18:00,,18.4°C,邊緣枯萎
+20311208,12:00-18:00,E艙,15.2°C,邊緣枯萎
+2031/1/9,12:00-18:00,C艙,47.7°F,葉片出現黃斑
+20310210,06:00-12:00,D艙,57.0°F,邊緣枯萎
+2031-03-11,早班,C艙,30.6°C,表面白粉
+20310412,00:00-06:00,B艙,9.7°C,邊緣枯萎
+20310513,00:00-06:00,A艙,8.6°C,邊緣枯萎
+2031-06-14,早班,F艙,90.5°F,葉片出現黃斑
+2031/7/15,夜間,A艙,48.2°F,根部褐化
+2031-08-16,夜間,D艙,32.3°C,表面白粉
+2031/9/17,00:00-06:00,D艙,23.6°C,生長遲緩
+2031-10-18,00:00-06:00,D艙,10.9°C,無明顯異常
+2031-11-19,00:00-06:00,B艙,85.8°F,邊緣枯萎
+20311220,夜間,A艙,32.4°C,邊緣枯萎
+2031-01-21,06:00-12:00,C艙,37.6°F,表面白粉
+2031/2/22,00:00-06:00,A艙,21.6°C,表面白粉
+20310323,00:00-06:00,F艙,56.3°F,生長遲緩
+2031-04-24,06:00-12:00,F艙,8.1°C,根部褐化
+2031/5/25,12:00-18:00,A艙,9.2°C,無明顯異常
+20310626,06:00-12:00,F艙,,表面白粉
+2031/7/27,夜間,F艙,61.0°F,表面白粉
+20310828,12:00-18:00,E艙,10.7°C,無明顯異常
+20310901,早班,F艙,12.4°C,根部褐化
+20311002,06:00-12:00,E艙,28.7°C,邊緣枯萎
+2031-11-03,早班,B艙,29.9°C,葉片出現黃斑
+2031/12/4,早班,E艙,30.2°C,無明顯異常
+20310105,06:00-12:00,E艙,21.3°C,生長遲緩
+2031-02-06,00:00-06:00,E艙,13.4°C,表面白粉
+20310307,夜間,B艙,58.6°F,表面白粉
+2031/4/8,早班,E艙,10.3°C,邊緣枯萎
+20310509,夜間,B艙,19.2°C,根部褐化
+2031-06-10,00:00-06:00,F艙,73.2°F,邊緣枯萎
+2031-07-11,夜間,C艙,31.3°C,表面白粉
+2031-08-12,早班,F艙,31.1°C,生長遲緩
+20310913,夜間,F艙,79.9°F,表面白粉
+20311014,夜間,F艙,26.5°C,葉片出現黃斑
+2031/11/15,早班,F艙,78.6°F,生長遲緩
+2031/12/16,早班,E艙,43.9°F,生長遲緩
+2031-01-17,00:00-06:00,,17.4°C,邊緣枯萎
+2031-02-18,06:00-12:00,A艙,17.2°C,生長遲緩
+2031-03-19,12:00-18:00,D艙,18.3°C,邊緣枯萎
+20310420,06:00-12:00,D艙,62.6°F,生長遲緩
+2031/5/21,夜間,A艙,30.1°C,根部褐化
+2031-06-22,00:00-06:00,A艙,15.5°C,根部褐化
+20310723,06:00-12:00,A艙,17.1°C,無明顯異常
+2031/8/24,06:00-12:00,D艙,55.2°F,表面白粉
+20310925,早班,D艙,41.9°F,生長遲緩
+2031/10/26,早班,A艙,67.5°F,邊緣枯萎
+2031-11-27,早班,E艙,25.8°C,邊緣枯萎
+2031/12/28,00:00-06:00,E艙,14.0°C,表面白粉
+20310101,00:00-06:00,E艙,5.6°C,表面白粉
+2031/2/2,早班,E艙,21.0°C,根部褐化
+2031/3/3,06:00-12:00,C艙,5.7°C,生長遲緩
+2031-04-04,早班,E艙,21.5°C,無明顯異常
+20310505,00:00-06:00,D艙,2.3°C,葉片出現黃斑
+2031-06-06,12:00-18:00,B艙,7.8°C,生長遲緩
+2031/7/7,12:00-18:00,D艙,15.7°C,根部褐化
+2031/8/8,06:00-12:00,F艙,32.2°C,表面白粉
+20310909,夜間,E艙,30.9°C,表面白粉
+20311010,12:00-18:00,C艙,22.0°C,表面白粉
+20311111,00:00-06:00,D艙,27.9°C,邊緣枯萎
+2031-12-12,12:00-18:00,C艙,6.1°C,無明顯異常
+2031/1/13,00:00-06:00,F艙,52.0°F,邊緣枯萎
+20310214,12:00-18:00,A艙,30.5°C,表面白粉
+2031/3/15,夜間,A艙,28.8°C,葉片出現黃斑
+2031-04-16,12:00-18:00,A艙,73.4°F,無明顯異常
+2031/5/17,早班,E艙,72.9°F,生長遲緩
+2031-06-18,00:00-06:00,E艙,75.4°F,無明顯異常
+20310719,早班,A艙,23.4°C,無明顯異常
+2031-08-20,00:00-06:00,E艙,75.4°F,無明顯異常
+20310921,06:00-12:00,C艙,30.5°C,葉片出現黃斑
+20311022,12:00-18:00,B艙,51.3°F,表面白粉
+20311123,早班,B艙,11.7°C,葉片出現黃斑
+2031-12-24,12:00-18:00,F艙,47.1°F,邊緣枯萎
+20310125,00:00-06:00,C艙,24.1°C,根部褐化
+2031/2/26,00:00-06:00,D艙,53.2°F,根部褐化
+2031/3/27,早班,C艙,38.3°F,邊緣枯萎
+2031/4/28,06:00-12:00,E艙,18.1°C,無明顯異常
+20310501,00:00-06:00,E艙,3.7°C,葉片出現黃斑
+2031-06-02,12:00-18:00,D艙,55.0°F,根部褐化
+2031/7/3,06:00-12:00,A艙,2.7°C,邊緣枯萎
+2031/8/4,06:00-12:00,F艙,17.1°C,生長遲緩
+2031/9/5,夜間,D艙,62.2°F,無明顯異常
+,夜間,E艙,32.5°C,生長遲緩
+20311107,早班,B艙,19.8°C,無明顯異常
+2031/12/8,00:00-06:00,D艙,23.5°C,表面白粉
+2031/7/7,12:00-18:00,D艙,15.7°C,根部褐化`;
+
+// ===== DATA CLEANING =====
+function parseDate(s) {
+  if (!s || !s.trim()) return null;
+  s = s.trim();
+  // 20310101
+  if (/^\d{8}$/.test(s)) {
+    return new Date(+s.slice(0,4), +s.slice(4,6)-1, +s.slice(6,8));
+  }
+  // 2031/2/2 or 2031/12/24
+  let m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})$/);
+  if (m) return new Date(+m[1], +m[2]-1, +m[3]);
+  // 2031-11-11
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return new Date(+m[1], +m[2]-1, +m[3]);
+  return null;
+}
+
+function normalizeTemp(t) {
+  if (!t || !t.trim()) return null;
+  t = t.trim();
+  if (t.endsWith('°F')) return Math.round((parseFloat(t) - 32) * 5/9 * 10) / 10;
+  if (t.endsWith('°C')) return parseFloat(t);
+  let v = parseFloat(t);
+  return isNaN(v) ? null : v;
+}
+
+function normalizeTimeSlot(s) {
+  if (!s || !s.trim()) return '未知';
+  s = s.trim();
+  if (s === '早班') return '06:00-12:00';
+  if (s === '夜間') return '00:00-06:00';
+  if (/^\d{2}:\d{2}-\d{2}:\d{2}$/.test(s)) return s;
+  return s;
+}
+
+function timeSlotLabel(s) {
+  const map = {'00:00-06:00':'凌晨(00-06)','06:00-12:00':'上午(06-12)','12:00-18:00':'下午(12-18)','未知':'未知'};
+  return map[s] || s;
+}
+
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const parts = lines[i].split(',');
+    if (parts.length < 5) continue;
+    const dateRaw = parts[0].trim();
+    const timeSlot = normalizeTimeSlot(parts[1].trim());
+    const cabin = parts[2].trim() || '未標記';
+    const tempRaw = parts[3].trim();
+    const desc = parts[4].trim();
+    const date = parseDate(dateRaw);
+    const tempC = normalizeTemp(tempRaw);
+    rows.push({ dateRaw, date, timeSlot, cabin, tempRaw, tempC, desc, idx: i });
+  }
+  return rows;
+}
+
+function cleanData(rows) {
+  // Remove exact duplicates (same date+time+cabin+desc)
+  const seen = new Set();
+  const cleaned = [];
+  let dupes = 0, missingDate = 0, missingCabin = 0, missingTemp = 0;
+  for (const r of rows) {
+    if (!r.date) { missingDate++; r.date = new Date(2031, 0, 1); r.dateNote = '缺日期'; }
+    if (r.cabin === '未標制') missingCabin++;
+    if (r.tempC === null) missingTemp++;
+    const key = `${r.date.getTime()}_${r.timeSlot}_${r.cabin}_${r.desc}`;
+    if (seen.has(key)) { dupes++; continue; }
+    seen.add(key);
+    r.month = r.date.getMonth() + 1;
+    r.monthDay = `${r.date.getMonth()+1}/${r.date.getDate()}`;
+    cleaned.push(r);
+  }
+  cleaned.sort((a, b) => a.date - b.date || a.timeSlot.localeCompare(b.timeSlot));
+  return { cleaned, stats: { total: rows.length, cleaned: cleaned.length, dupes, missingDate, missingCabin, missingTemp } };
+}
+
+function getEventClass(desc) {
+  if (desc.includes('褐化')) return 'badge-brown';
+  if (desc.includes('黃斑')) return 'badge-yellow';
+  if (desc.includes('白粉')) return 'badge-white';
+  if (desc.includes('遲緩')) return 'badge-slow';
+  if (desc.includes('枯萎')) return 'badge-edge';
+  return 'badge-none';
+}
+
+// ===== RENDER =====
+const { cleaned, stats } = cleanData(parseCSV(RAW_CSV));
+
+// Stats bar
+document.getElementById('statsBar').innerHTML = `
+  <div class="stat-card"><div class="label">原始筆數</div><div class="value">${stats.total}</div></div>
+  <div class="stat-card"><div class="label">清洗後</div><div class="value ok">${stats.cleaned}</div></div>
+  <div class="stat-card"><div class="label">移除重複</div><div class="value warn">${stats.dupes}</div></div>
+  <div class="stat-card"><div class="label">缺日期</div><div class="value ${stats.missingDate?'danger':'ok'}">${stats.missingDate}</div></div>
+  <div class="stat-card"><div class="label">缺艙段</div><div class="value ${stats.missingCabin?'danger':'ok'}">${stats.missingCabin}</div></div>
+  <div class="stat-card"><div class="label">缺溫度</div><div class="value ${stats.missingTemp?'danger':'ok'}">${stats.missingTemp}</div></div>
+`;
+
+// Timeline
+const anomalyData = cleaned.filter(r => r.desc !== '無明顯異常');
+document.getElementById('timelinePanel').innerHTML = `
+<div class="filter-bar">
+  <label>篩選:</label>
+  <select id="tlFilter" onchange="renderTimeline()">
+    <option value="anomaly">僅異常事件</option>
+    <option value="all">全部事件</option>
+  </select>
+</div>
+<div class="timeline" id="tlContainer"></div>`;
+
+function renderTimeline() {
+  const showAll = document.getElementById('tlFilter').value === 'all';
+  const data = showAll ? cleaned : anomalyData;
+  let html = '';
+  for (const r of data) {
+    const isAnomaly = r.desc !== '無明顯異常';
+    const dateStr = r.dateNote ? `(${r.dateNote})` : `${r.date.getFullYear()}/${r.month}/${r.date.getDate()}`;
+    html += `<div class="timeline-item ${isAnomaly?'anomaly':''}">
+      <span class="t-date">${dateStr}</span>
+      <span class="t-cabin">${r.cabin}</span>
+      <span class="t-temp">${r.tempC!==null?r.tempC+'°C':'—'}</span>
+      <span style="color:#8b949e;font-size:11px;margin-left:8px">${timeSlotLabel(r.timeSlot)}</span>
+      <div class="t-desc"><span class="badge-event ${getEventClass(r.desc)}">${r.desc}</span></div>
+    </div>`;
+  }
+  document.getElementById('tlContainer').innerHTML = html;
+}
+renderTimeline();
+
+// Cabin stats
+const cabinMap = {};
+const cabinColors = ['#58a6ff','#f0883e','#3fb950','#a371f7','#f85149','#d29922','#79c0ff','#56d364'];
+for (const r of cleaned) {
+  if (r.cabin === '未標記') continue;
+  if (!cabinMap[r.cabin]) cabinMap[r.cabin] = { total: 0, events: {}, temps: [] };
+  cabinMap[r.cabin].total++;
+  cabinMap[r.cabin].events[r.desc] = (cabinMap[r.cabin].events[r.desc]||0) + 1;
+  if (r.tempC !== null) cabinMap[r.cabin].temps.push(r.tempC);
+}
+
+const sortedCabins = Object.entries(cabinMap).sort((a,b) => b[1].total - a[1].total);
+const maxCount = Math.max(...sortedCabins.map(c => c[1].total));
+
+let cabinHtml = '<div class="cabin-grid">';
+for (const [name, data] of sortedCabins) {
+  const avgTemp = data.temps.length ? (data.temps.reduce((a,b)=>a+b,0)/data.temps.length).toFixed(1) : '—';
+  const topEvent = Object.entries(data.events).sort((a,b)=>b[1]-a[1])[0];
+  cabinHtml += `<div class="cabin-card">
+    <div class="cabin-name">${name}</div>
+    <div class="cabin-count">${data.total}</div>
+    <div class="cabin-detail">平均 ${avgTemp}°C</div>
+    <div class="cabin-detail">最多: ${topEvent[0]}(${topEvent[1]})</div>
+  </div>`;
+}
+cabinHtml += '</div>';
+
+// Bar chart
+cabinHtml += '<div style="margin-top:20px"><div style="font-size:12px;color:#8b949e;margin-bottom:8px">各艙段事件數量</div><div class="chart-bar">';
+sortedCabins.forEach(([name, data], i) => {
+  const h = Math.max(8, (data.total / maxCount) * 100);
+  cabinHtml += `<div class="bar-group">
+    <div class="bar-value">${data.total}</div>
+    <div class="bar" style="height:${h}px;width:100%;background:${cabinColors[i%cabinColors.length]}" title="${name}: ${data.total}筆"></div>
+    <div class="bar-label">${name}</div>
+  </div>`;
+});
+cabinHtml += '</div></div>';
+document.getElementById('cabinPanel').innerHTML = cabinHtml;
+
+// Heatmap
+const timeSlots = ['00:00-06:00','06:00-12:00','12:00-18:00'];
+const months = Array.from({length:12},(_,i)=>i+1);
+const heatData = {};
+for (const r of anomalyData) {
+  if (r.cabin === '未標記') continue;
+  const key = `${r.month}_${r.timeSlot}`;
+  heatData[key] = (heatData[key]||0) + 1;
+}
+const heatMax = Math.max(...Object.values(heatData), 1);
+
+function heatColor(v) {
+  const ratio = v / heatMax;
+  if (ratio < 0.25) return '#0d4429';
+  if (ratio < 0.5) return '#1a6b3a';
+  if (ratio < 0.75) return '#238636';
+  return '#3fb950';
+}
+
+let heatHtml = '<div style="font-size:12px;color:#8b949e;margin-bottom:10px">異常事件數量（月 × 時段）</div>';
+for (const ts of timeSlots) {
+  heatHtml += `<div class="heat-row"><div style="width:90px;font-size:11px;color:#8b949e;line-height:24px">${timeSlotLabel(ts)}</div>`;
+  for (const m of months) {
+    const v = heatData[`${m}_${ts}`] || 0;
+    heatHtml += `<div class="heat-cell" style="background:${v?heatColor(v):'#161b22'}" title="${m}月 ${timeSlotLabel(ts)}: ${v}筆">${v||''}</div>`;
+  }
+  heatHtml += '</div>';
+}
+heatHtml += '<div class="heat-row"><div style="width:90px"></div>';
+months.forEach(m => { heatHtml += `<div style="width:24px;text-align:center;font-size:10px;color:#8b949e">${m}月</div>`; });
+heatHtml += '</div>';
+heatHtml += `<div class="legend">
+  <div class="legend-item"><div class="legend-color" style="background:#0d4429"></div>少</div>
+  <div class="legend-item"><div class="legend-color" style="background:#1a6b3a"></div>中</div>
+  <div class="legend-item"><div class="legend-color" style="background:#238636"></div>多</div>
+  <div class="legend-item"><div class="legend-color" style="background:#3fb950"></div>最多</div>
+</div>`;
+document.getElementById('heatPanel').innerHTML = heatHtml;
+
+// AI Analysis
+function runAI() {
+  // Pattern analysis
+  const tsCount = {};
+  const cabinEventCount = {};
+  const monthCount = {};
+  const eventByTs = {};
+  const cabinByTs = {};
+
+  for (const r of anomalyData) {
+    if (r.cabin === '未標記') continue;
+    tsCount[r.timeSlot] = (tsCount[r.timeSlot]||0) + 1;
+    monthCount[r.month] = (monthCount[r.month]||0) + 1;
+    const mk = `${r.timeSlot}_${r.desc}`;
+    eventByTs[mk] = (eventByTs[mk]||0) + 1;
+    const ck = `${r.cabin}_${r.timeSlot}`;
+    cabinByTs[ck] = (cabinByTs[ck]||0) + 1;
+  }
+
+  // Top time slot
+  const sortedTs = Object.entries(tsCount).sort((a,b)=>b[1]-a[1]);
+  const topTs = sortedTs[0];
+  const topTsPct = ((topTs[1] / anomalyData.filter(r=>r.cabin!=='未標記').length) * 100).toFixed(0);
+
+  // Top month
+  const sortedMonth = Object.entries(monthCount).sort((a,b)=>b[1]-a[1]);
+  const topMonth = sortedMonth[0];
+
+  // Event clustering by time
+  const tsEventSummary = {};
+  for (const [k, v] of Object.entries(eventByTs)) {
+    const [ts, ev] = [k.slice(0, k.lastIndexOf('_')), k.slice(k.lastIndexOf('_')+1)];
+    if (!tsEventSummary[ts]) tsEventSummary[ts] = {};
+    tsEventSummary[ts][ev] = v;
+  }
+
+  // Cabin+TS hotspots
+  const sortedCabinTs = Object.entries(cabinByTs).sort((a,b)=>b[1]-a[1]).slice(0,3);
+
+  // Temperature extremes
+  const hotAnomalies = anomalyData.filter(r => r.tempC !== null && r.tempC > 30).length;
+  const coldAnomalies = anomalyData.filter(r => r.tempC !== null && r.tempC < 10).length;
+
+  let html = `<div class="ai-output">
+    <h4>🤖 AI 自動歸納：異常集中在哪些時段？</h4>
+
+    <div class="insight">
+      <strong>1. 時段集中度</strong><br>
+      異常事件最集中於 <span class="highlight">${timeSlotLabel(topTs[0])}</span>，共 ${topTs[1]} 筆，占異常總數 <span class="highlight">${topTsPct}%</span>。
+      其次為 ${timeSlotLabel(sortedTs[1][0])}(${sortedTs[1][1]}筆) 與 ${timeSlotLabel(sortedTs[2][0])}(${sortedTs[2][1]}筆)。
+    </div>
+
+    <div class="insight">
+      <strong>2. 月份高峰</strong><br>
+      <span class="highlight">${topMonth[0]}月</span> 為全年異常最多的月份(${topMonth[1]}筆)。
+      前三名月份: ${sortedMonth.slice(0,3).map(m=>`${m[0]}月(${m[1]}筆)`).join('、')}。
+    </div>
+
+    <div class="insight">
+      <strong>3. 時段×事件交叉分析</strong><br>
+      ${Object.entries(tsEventSummary).map(([ts, evs]) => {
+        const top = Object.entries(evs).sort((a,b)=>b[1]-a[1])[0];
+        return `• ${timeSlotLabel(ts)}：最多為「${top[0]}」(${top[1]}筆)`;
+      }).join('<br>')}
+    </div>
+
+    <div class="insight">
+      <strong>4. 高風險艙段×時段</strong><br>
+      ${sortedCabinTs.map(([k,v]) => {
+        const [c,t] = [k.slice(0,k.lastIndexOf('_')), k.slice(k.lastIndexOf('_')+1)];
+        return `• ${c} 於 ${timeSlotLabel(t)}：${v}筆異常`;
+      }).join('<br>')}
+    </div>
+
+    <div class="insight">
+      <strong>5. 溫度關聯</strong><br>
+      高溫異常(>30°C): <span class="highlight">${hotAnomalies}筆</span>。
+      低溫異常(<10°C): <span class="highlight">${coldAnomalies}筆</span>。
+      溫度極端可能加劇植物壓力。
+    </div>
+
+    <div class="insight">
+      <strong>6. 綜合建議</strong><br>
+      • 建議加強 <span class="highlight">${timeSlotLabel(topTs[0])}</span> 的巡檢頻率<br>
+      • 重點關注 <span class="highlight">${sortedCabinTs[0][0].split('_')[0]}</span> 艙段的環境控制<br>
+      • ${topMonth[0]}月前應完成預防性維護
+    </div>
+  </div>`;
+  document.getElementById('aiPanel').innerHTML = html;
+}
+runAI();
+
+// Data table
+const cabins = [...new Set(cleaned.map(r=>r.cabin))].sort();
+const events = [...new Set(cleaned.map(r=>r.desc))].sort();
+const monthList = [...new Set(cleaned.map(r=>r.month))].sort((a,b)=>a-b);
+
+const fCabin = document.getElementById('filterCabin');
+const fEvent = document.getElementById('filterEvent');
+const fMonth = document.getElementById('filterMonth');
+const fSearch = document.getElementById('filterSearch');
+
+cabins.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; fCabin.appendChild(o); });
+events.forEach(e => { const o = document.createElement('option'); o.value = e; o.textContent = e; fEvent.appendChild(o); });
+monthList.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m+'月'; fMonth.appendChild(o); });
+
+function renderTable() {
+  const fc = fCabin.value;
+  const fe = fEvent.value;
+  const fm = fMonth.value;
+  const fs = fSearch.value.toLowerCase();
+  const filtered = cleaned.filter(r => {
+    if (fc && r.cabin !== fc) return false;
+    if (fe && r.desc !== fe) return false;
+    if (fm && r.month !== +fm) return false;
+    if (fs && !(`${r.dateRaw} ${r.timeSlot} ${r.cabin} ${r.desc} ${r.tempC}`).toLowerCase().includes(fs)) return false;
+    return true;
+  });
+
+  let html = `<table><thead><tr>
+    <th>#</th><th>日期</th><th>時段</th><th>艙段</th><th>溫度(°C)</th><th>事件描述</th><th>備註</th>
+  </tr></thead><tbody>`;
+  filtered.forEach((r, i) => {
+    html += `<tr>
+      <td>${i+1}</td>
+      <td>${r.date.getFullYear()}/${r.month}/${r.date.getDate()}</td>
+      <td>${timeSlotLabel(r.timeSlot)}</td>
+      <td>${r.cabin}</td>
+      <td>${r.tempC!==null?r.tempC:'—'}</td>
+      <td><span class="badge-event ${getEventClass(r.desc)}">${r.desc}</span></td>
+      <td>${r.dateNote||''}</td>
+    </tr>`;
+  });
+  html += '</tbody></table>';
+  document.getElementById('scrollTable').innerHTML = html;
+}
+fCabin.onchange = fEvent.onchange = fMonth.onchange = fSearch.oninput = renderTable;
+renderTable();
+
+// Toast
+const t = document.getElementById('toast');
+t.textContent = `✅ 已載入 ${stats.cleaned} 筆資料（原 ${stats.total} 筆，移除 ${stats.dupes} 筆重複）`;
+t.classList.add('show');
+setTimeout(() => t.classList.remove('show'), 4000);
+</script>
+</body>
+</html>
