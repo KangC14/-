@@ -482,6 +482,9 @@ flowchart LR
         // Initializer
         document.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
+            // 開頁即載入內建的 ING-005 示範資料（390 筆），讓人一點開就看得到畫面。
+            // 上方「載入預設 ING-005.csv」與「上傳 CSV 檔案」兩個按鈕都仍可正常使用。
+            loadSampleData();
         });
 
         // Toggle Architecture Modal

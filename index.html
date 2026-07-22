@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>POC 展示 · 食材效期 / 火星艙溫</title>
+<meta name="color-scheme" content="dark">
+<style>
+  :root{
+    --bg:#0b0f17;
+    --bar:#111827;
+    --line:#1f2937;
+    --text:#e5e7eb;
+    --muted:#8b95a5;
+    --accent:#38bdf8;
+    --bar-h:56px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC",sans-serif;
+    display:flex;flex-direction:column;overflow:hidden;
+  }
+
+  /* ── 頂列 ─────────────────────────────── */
+  header{
+    flex:0 0 auto;height:var(--bar-h);
+    padding:0 16px;padding-top:env(safe-area-inset-top);
+    display:flex;align-items:center;gap:16px;
+    background:var(--bar);border-bottom:1px solid var(--line);
+  }
+  .brand{
+    font-size:14px;font-weight:600;letter-spacing:.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .brand span{color:var(--muted);font-weight:400}
+
+  /* ── 分段切換器 ───────────────────────── */
+  .seg{
+    position:relative;margin-left:auto;display:flex;gap:2px;
+    background:#0b1220;border:1px solid var(--line);border-radius:10px;padding:3px;
+  }
+  .seg .pill{
+    position:absolute;top:3px;bottom:3px;left:3px;
+    border-radius:7px;background:#1f2a3a;
+    transition:transform .22s cubic-bezier(.4,0,.2,1),width .22s cubic-bezier(.4,0,.2,1);
+  }
+  .seg button{
+    position:relative;z-index:1;appearance:none;border:0;background:none;
+    color:var(--muted);font:inherit;font-size:13px;font-weight:500;
+    padding:7px 14px;border-radius:7px;cursor:pointer;white-space:nowrap;
+    transition:color .18s;
+  }
+  .seg button:hover{color:var(--text)}
+  .seg .short{display:none}
+  .seg button[aria-selected="true"]{color:var(--text)}
+  .seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ── 內容區 ───────────────────────────── */
+  main{flex:1 1 auto;position:relative;min-height:0}
+  iframe{
+    position:absolute;inset:0;width:100%;height:100%;
+    border:0;background:var(--bg);
+    opacity:0;visibility:hidden;transition:opacity .18s ease;
+  }
+  iframe.active{opacity:1;visibility:visible}
+
+  .hint{
+    position:absolute;left:50%;bottom:16px;transform:translateX(-50%);
+    font-size:12px;color:var(--muted);background:rgba(17,24,39,.9);
+    border:1px solid var(--line);border-radius:99px;padding:6px 14px;
+    pointer-events:none;opacity:0;transition:opacity .3s;
+  }
+  .hint.show{opacity:1}
+
+  /* ── 手機 ─────────────────────────────── */
+  @media (max-width:640px){
+    :root{--bar-h:auto}
+    header{flex-direction:column;align-items:stretch;gap:10px;padding:10px 12px}
+    .brand{text-align:center;font-size:13px}
+    .seg{margin-left:0;width:100%}
+    .seg button{flex:1 1 0;min-width:0;text-align:center;padding:9px 4px;font-size:13px}
+    .seg .full{display:none}
+    .seg .short{display:inline}
+    .hint{display:none}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">POC 展示 <span>· Kang</span></div>
+  <div class="seg" role="tablist" aria-label="切換展示項目">
+    <div class="pill" id="pill"></div>
+    <button role="tab" id="tab-ing"  aria-selected="true"  data-key="ing">
+      <span class="full">ING-005 食材效期預警</span><span class="short">ING-005</span>
+    </button>
+    <button role="tab" id="tab-mars" aria-selected="false" data-key="mars">
+      <span class="full">MARS-015 艙溫分析</span><span class="short">MARS-015</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <iframe id="fr-ing"  class="active" src="ing-005.html" title="ING-005 食材效期到期預警系統"></iframe>
+  <iframe id="fr-mars" src="mars-015.html" title="MARS-015 火星基地艙溫異常事件分析 POC" loading="lazy"></iframe>
+  <div class="hint" id="hint">用 ← → 鍵切換</div>
+</main>
+
+<script>
+(function(){
+  var KEYS = ['ing','mars'];
+  var TITLES = {
+    ing:  'ING-005 食材效期到期預警系統',
+    mars: 'MARS-015 火星基地艙溫異常事件分析 POC'
+  };
+  var pill = document.getElementById('pill');
+  var hint = document.getElementById('hint');
+  var current = null;
+
+  function tab(k){ return document.getElementById('tab-' + k); }
+  function frame(k){ return document.getElementById('fr-' + k); }
+
+  function movePill(){
+    var el = tab(current);
+    if (!el) return;
+    pill.style.width = el.offsetWidth + 'px';
+    pill.style.transform = 'translateX(' + (el.offsetLeft - 3) + 'px)';
+  }
+
+  function show(k, push){
+    if (KEYS.indexOf(k) === -1 || k === current) return;
+    current = k;
+    KEYS.forEach(function(x){
+      var on = x === k;
+      tab(x).setAttribute('aria-selected', on ? 'true' : 'false');
+      frame(x).classList.toggle('active', on);
+    });
+    document.title = TITLES[k] + ' · POC 展示';
+    movePill();
+    if (push) history.replaceState(null, '', '#' + k);
+  }
+
+  KEYS.forEach(function(k){
+    tab(k).addEventListener('click', function(){ show(k, true); });
+  });
+
+  document.addEventListener('keydown', function(e){
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var i = KEYS.indexOf(current);
+    if (e.key === 'ArrowRight') { show(KEYS[(i + 1) % KEYS.length], true); e.preventDefault(); }
+    if (e.key === 'ArrowLeft')  { show(KEYS[(i + KEYS.length - 1) % KEYS.length], true); e.preventDefault(); }
+    if (e.key === '1') show(KEYS[0], true);
+    if (e.key === '2') show(KEYS[1], true);
+  });
+
+  window.addEventListener('hashchange', function(){
+    show((location.hash || '').replace('#',''), false);
+  });
+  window.addEventListener('resize', movePill);
+  window.addEventListener('load', movePill);      // 字體載入完成後校正滑塊位置
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePill);
+
+  // 初始：吃網址 hash，讓 #ing / #mars 可以直接分享
+  var start = (location.hash || '').replace('#','');
+  current = null;
+  show(KEYS.indexOf(start) > -1 ? start : 'ing', false);
+
+  // 桌機第一次進來，提示一次鍵盤操作
+  if (window.matchMedia('(min-width:641px)').matches){
+    setTimeout(function(){ hint.classList.add('show'); }, 900);
+    setTimeout(function(){ hint.classList.remove('show'); }, 4200);
+  }
+})();
+</script>
+
+</body>
+</html>
